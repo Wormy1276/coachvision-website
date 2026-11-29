@@ -166,7 +166,7 @@ export async function forwardSignup(
       body: bytes,
       headers: {
         "Content-Type": "application/json",
-        Origin: ORIGIN,
+        Origin: requestOrigin!,
         "x-signup-proxy-secret": env.EARLY_ACCESS_PROXY_SECRET,
         "x-signup-client-ip": ip,
       },
