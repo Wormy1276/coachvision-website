@@ -27,6 +27,7 @@ function isAllowedHost(hostname: string): boolean {
     ALLOWED_HOSTS.has(hostname)
   );
 }
+const UPSTREAM_ORIGIN = "https://coachvision-website.pages.dev";
 const ENDPOINT =
   "https://app.coachvision.tech/api/public/early-access-signup";
 
@@ -166,7 +167,7 @@ export async function forwardSignup(
       body: bytes,
       headers: {
         "Content-Type": "application/json",
-        Origin: requestOrigin!,
+        Origin: UPSTREAM_ORIGIN,
         "x-signup-proxy-secret": env.EARLY_ACCESS_PROXY_SECRET,
         "x-signup-client-ip": ip,
       },
