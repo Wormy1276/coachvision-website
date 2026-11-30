@@ -11,22 +11,11 @@ type PagesContext = {
   env: Environment;
 };
 
-const ALLOWED_HOSTS = new Set([
-  "coachvision.tech",
-  "www.coachvision.tech",
-  "coachvision.co.uk",
-  "www.coachvision.co.uk",
-  "coachvisionapp.co.uk",
-  "www.coachvisionapp.co.uk",
-]);
-
-function isAllowedHost(hostname: string): boolean {
-  return (
-    hostname === "coachvision-website.pages.dev" ||
-    hostname.endsWith(".coachvision-website.pages.dev") ||
-    ALLOWED_HOSTS.has(hostname)
-  );
-}
+const ORIGINS = [
+  "https://www.coachvision.tech",
+  "https://coachvision.tech",
+  "https://coachvision-website.pages.dev",
+] as const;
 const ENDPOINT =
   "https://app.coachvision.tech/api/public/early-access-signup";
 
@@ -55,16 +44,10 @@ export async function forwardSignup(
     return reply(405, "Use POST.");
   }
 
-  const requestUrl = new URL(request.url);
-  const requestOrigin = request.headers.get("origin");
-
-  // Cloudflare Pages preview deployments use unique hostnames. Validate the
-  // actual request origin against approved CoachVision hosts instead of one
-  // fixed pages.dev deployment URL.
+  const origin = request.headers.get("origin") ?? "";
   if (
-    !isAllowedHost(requestUrl.hostname) ||
-    !requestOrigin ||
-    requestOrigin !== requestUrl.origin
+    !ORIGINS.includes(origin as typeof ORIGINS[number]) ||
+    new URL(request.url).origin !== origin
   ) {
     
     return reply(403, "Request not allowed.");
@@ -166,7 +149,7 @@ export async function forwardSignup(
       body: bytes,
       headers: {
         "Content-Type": "application/json",
-        Origin: requestOrigin,
+        Origin: origin,
         "x-signup-proxy-secret": env.EARLY_ACCESS_PROXY_SECRET,
         "x-signup-client-ip": ip,
       },
