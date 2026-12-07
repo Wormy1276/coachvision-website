@@ -9,6 +9,28 @@
 <style>
 :root{--bg:#081427;--panel:#111f36;--text:#f5f8ff;--muted:#afbdd2;--line:#293b55}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #93c5fd;outline-offset:3px}.wrap{max-width:1160px;margin:auto;padding:0 24px}header{background:#081427ed;border-bottom:1px solid var(--line)}.nav{display:flex;align-items:center;justify-content:space-between;min-height:76px;gap:18px}.brand img{height:48px;width:auto;display:block}.back{color:#c5d3e6;font-size:14px}main{padding:68px 0 90px;background:radial-gradient(ellipse at 75% 20%,#16467b88,transparent 48%),linear-gradient(180deg,#0b1a30,#081427);min-height:75vh}.eyebrow{color:#83bbff;font-weight:800;font-size:12px;letter-spacing:.17em;text-transform:uppercase}h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.045em;margin:14px 0}.intro{color:var(--muted);font-size:17px;max-width:620px}.panel{max-width:660px;margin:30px auto 0;border:1px solid #5b9fff;background:linear-gradient(160deg,#17375c,#102139);border-radius:24px;padding:36px;box-shadow:0 22px 80px #0004}label{display:block;font-weight:650;margin:16px 0 6px}input{width:100%;border:1px solid #526985;border-radius:10px;background:#081427;color:white;padding:12px 14px;font:inherit}input::placeholder{color:#9dafc6}.cf-turnstile{margin:22px 0}.btn{width:100%;padding:13px 20px;border:1px solid #4b9aff;border-radius:11px;background:#2878ec;color:white;font:inherit;font-weight:750;cursor:pointer}.btn:hover{background:#1265df}.btn:disabled{opacity:.65;cursor:wait}#early-access-result{min-height:28px;color:#d1e4ff}.small{font-size:13px;color:#aebed3}footer{padding:36px 0;color:#9baec7;font-size:13px;border-top:1px solid var(--line)}@media(max-width:560px){.wrap{padding:0 18px}.panel{padding:24px}main{padding:45px 0 65px}}
 .marketing-consent{display:flex;align-items:flex-start;gap:12px;margin:22px 0 18px;font-size:14px;font-weight:400}.marketing-consent input{width:18px;height:18px;flex:0 0 18px;margin:4px 0 0;padding:0}.marketing-consent a{text-decoration:underline;color:var(--text)}
+
+.competition-box{
+  background:linear-gradient(160deg,#17375c,#102139);
+  border:1px solid #5b9fff;
+  border-radius:16px;
+  padding:22px;
+  margin:24px 0;
+}
+.competition-box h3{
+  font-size:23px;
+  line-height:1.2;
+  margin:10px 0;
+}
+.competition-value{
+  color:#83bbff;
+  font-size:21px;
+  font-weight:800;
+  margin:8px 0;
+}
+.competition-box .marketing-consent{
+  margin:18px 0 10px;
+}
 </style>
 </head>
 <body>
@@ -25,6 +47,31 @@
 <label for="age_group">Age group (optional)</label><input id="age_group" name="age_group" maxlength="50" placeholder="e.g. U8">
 <div class="cf-turnstile" data-sitekey="0x4AAAAAAFppRcFuwrWmEbx-" data-action="early_access_signup"></div>
 <div hidden aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+
+<div class="competition-box">
+  <div class="eyebrow">LAUNCH GIVEAWAY</div>
+  <h3>Win a full year of CoachVision</h3>
+  <p class="competition-value">Worth £100</p>
+  <label class="marketing-consent" for="competition_entry">
+    <input type="checkbox" id="competition_entry"
+           name="competition_entry">
+    <span>
+      Yes, enter me into the free prize draw.
+      I confirm that I am aged 18 or over,
+      am a UK resident and grassroots football coach,
+      and agree to the
+      <a href="/competition-terms.html"
+         target="_blank" rel="noopener noreferrer">
+        Competition Terms &amp; Conditions.</a>
+    </span>
+  </label>
+  <p class="small">
+    No purchase necessary. Confirm your entry by email.
+    Entries close 8 January 2027 at 11:59pm UK time.
+    Prize draw: 9 January 2027.
+  </p>
+</div>
+
 <label class="marketing-consent" for="marketing_consent"><input type="checkbox" id="marketing_consent" name="marketing_consent"><span>Yes, email me CoachVision news and launch updates. I can unsubscribe at any time. <a href="/privacy.html">Privacy Policy</a></span></label>
 <button class="btn" type="submit" id="early-access-submit">Request early access</button>
 <p id="early-access-result" role="status" aria-live="polite"></p>
@@ -55,13 +102,23 @@
           full_name: fields.get('full_name'), email: fields.get('email'),
           club_name: fields.get('club_name') || '', age_group: fields.get('age_group') || '',
           website: fields.get('website') || '', turnstile_token: token,
-          marketing_consent: form.querySelector('[name="marketing_consent"]').checked
+          marketing_consent: form.querySelector('[name="marketing_consent"]').checked,
+          ...(fields.has('competition_entry')
+            ? {
+                competition_entry: true,
+                competition_terms_version: '2027-launch-v1'
+              }
+            : {})
         })
       });
       if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('unavailable');
       const body = await response.json();
       if (response.ok && body.ok === true) {
-        result.textContent = 'Thank you. Your registration has been received.';
+        result.textContent =
+          body.message ===
+          'Registration received. If confirmation is required, please check your email.'
+            ? 'Thank you! Please check your inbox and junk folder for your competition confirmation email. If it does not arrive, you can return to this form and request another confirmation using the same email address. Your entry must be confirmed before the closing date.'
+            : 'Thank you. Your registration has been received.';
         form.reset();
       } else {
         result.textContent = body.error || 'Registration is temporarily unavailable.';
