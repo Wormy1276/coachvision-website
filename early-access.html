@@ -102,9 +102,11 @@
           club_name: fields.get('club_name') || '', age_group: fields.get('age_group') || '',
           website: fields.get('website') || '', turnstile_token: token,
           marketing_consent: form.querySelector('[name="marketing_consent"]').checked,
-          competition_entry: fields.has('competition_entry'),
           ...(fields.has('competition_entry')
-            ? { competition_terms_version: '2027-launch-v1' }
+            ? {
+                competition_entry: true,
+                competition_terms_version: '2027-launch-v1'
+              }
             : {})
         })
       });
@@ -114,7 +116,7 @@
         result.textContent =
           body.message ===
           'Registration received. If confirmation is required, please check your email.'
-            ? 'Thank you! Please check your inbox and junk folder for any competition confirmation email. Your entry must be confirmed before the closing date.'
+            ? 'Thank you! Please check your inbox and junk folder for your competition confirmation email. If it does not arrive, you can return to this form and request another confirmation using the same email address. Your entry must be confirmed before the closing date.'
             : 'Thank you. Your registration has been received.';
         form.reset();
       } else {
