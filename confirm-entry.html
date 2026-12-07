@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081427">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>CoachVision | Confirm Your Competition Entry</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#081427;
+  color:#f5f8ff;
+  font:16px/1.6 system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+}
+header{
+  padding:18px 24px;
+  border-bottom:1px solid #293b55;
+}
+header img{
+  height:48px;
+  max-width:100%;
+  object-fit:contain;
+}
+.wrap{
+  max-width:680px;
+  margin:auto;
+  padding:24px;
+}
+main{
+  min-height:75vh;
+  padding:55px 0;
+  background:radial-gradient(
+    ellipse at 75% 20%,#16467b88,transparent 55%
+  );
+}
+.panel{
+  text-align:center;
+  background:linear-gradient(160deg,#17375c,#102139);
+  border:1px solid #5b9fff;
+  border-radius:24px;
+  padding:40px 30px;
+  box-shadow:0 22px 80px #0004;
+}
+.eyebrow{
+  color:#83bbff;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.17em;
+}
+h1{
+  font-size:clamp(30px,6vw,46px);
+  line-height:1.15;
+  margin:18px 0;
+}
+.prize{
+  color:#83bbff;
+  font-size:26px;
+  font-weight:800;
+}
+p{color:#afbdd2}
+button{
+  width:100%;
+  border:1px solid #4b9aff;
+  border-radius:11px;
+  background:#2878ec;
+  color:white;
+  padding:15px 20px;
+  font:inherit;
+  font-weight:800;
+  cursor:pointer;
+  margin:18px 0;
+}
+button:disabled{
+  opacity:.55;
+  cursor:default;
+}
+button:focus-visible,a:focus-visible{
+  outline:3px solid #93c5fd;
+  outline-offset:4px;
+}
+a{color:#b6d8ff}
+#result{
+  min-height:30px;
+  font-weight:650;
+  color:#d1e4ff;
+}
+.small{font-size:13px}
+footer{
+  text-align:center;
+  border-top:1px solid #293b55;
+  padding:25px;
+  color:#afbdd2;
+  font-size:13px;
+}
+@media(max-width:560px){
+  main{padding:25px 0}
+  .wrap{padding:18px}
+  .panel{padding:30px 20px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <a href="/" aria-label="CoachVision home">
+    <img src="/coachvision-header11-horizontal.png"
+         alt="CoachVision">
+  </a>
+</header>
+
+<main>
+  <div class="wrap">
+    <section class="panel">
+
+      <div class="eyebrow">
+        COACHVISION LAUNCH GIVEAWAY
+      </div>
+
+      <h1>You're one step away!</h1>
+
+      <div class="prize">
+        WIN A FULL YEAR OF COACHVISION
+      </div>
+
+      <h2>Worth £100</h2>
+
+      <p>
+        Thank you for registering your interest in CoachVision.
+        Confirm your entry below to be included in our prize draw.
+      </p>
+
+      <button id="confirm-button" type="button" disabled>
+        CONFIRM MY ENTRY
+      </button>
+
+      <p id="result" role="status" aria-live="polite"></p>
+
+      <p class="small">
+        Free entry. No purchase necessary.<br>
+        Competition closes 8 January 2027 at 11:59pm UK time.<br>
+        Prize draw: 9 January 2027.
+      </p>
+
+      <p class="small">
+        <a href="/early-access.html">Request another confirmation link</a>
+        · <a href="/">Return to CoachVision</a>
+      </p>
+
+    </section>
+  </div>
+</main>
+
+<footer>
+  CoachVision Technologies Ltd
+  · <a href="/privacy.html">Privacy Policy</a>
+</footer>
+
+<script>
+(() => {
+  const button = document.getElementById('confirm-button');
+  const result = document.getElementById('result');
+
+  let token = new URLSearchParams(
+    window.location.hash.slice(1)
+  ).get('token');
+
+  history.replaceState(
+    null, '', window.location.pathname
+  );
+
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) {
+    result.textContent =
+      'Please open the confirmation link in your email.';
+    return;
+  }
+
+  button.disabled = false;
+
+  button.addEventListener('click', async () => {
+    if (!token || button.disabled) return;
+
+    button.disabled = true;
+    result.textContent = 'Confirming your entry…';
+
+    try {
+      const response = await fetch('/api/competition-confirm', {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ token }),
+        signal: AbortSignal.timeout(25000)
+      });
+
+      if (!response.headers.get('content-type')
+          ?.includes('application/json')) {
+        throw new Error('Unavailable');
+      }
+
+      const body = await response.json();
+
+      if (response.ok && body.ok === true) {
+        result.textContent = body.message ||
+          'Your competition entry is confirmed. Good luck!';
+
+        button.textContent = 'ENTRY CONFIRMED';
+        token = null;
+        return;
+      }
+
+      result.textContent = body.error ||
+        'Confirmation is temporarily unavailable.';
+
+      if ([400, 410].includes(response.status)) {
+        token = null;
+        return;
+      }
+
+    } catch {
+      result.textContent =
+        'Confirmation is temporarily unavailable. Please try again.';
+    }
+
+    button.disabled = false;
+  });
+})();
+</script>
+
+</body>
+</html>
