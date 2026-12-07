@@ -41,7 +41,65 @@
  .actions .btn{font-size:14px;padding:10px 14px}
  .quote{padding:18px;font-size:18px}
 }
-</style></head><body>
+</style>
+<style>
+#launch-giveaway {
+    padding: 32px 0 48px;
+}
+.giveaway-card {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 44px 28px;
+    border: 1px solid #5b9fff;
+    border-radius: 24px;
+    background: radial-gradient(
+        ellipse at top, #23558a, #102139 70%
+    );
+    box-shadow: 0 20px 60px #0004;
+}
+.giveaway-card h2 {
+    max-width: 780px;
+    margin: 16px auto;
+    font-size: clamp(30px, 5vw, 54px);
+    line-height: 1.1;
+    font-weight: 850;
+}
+.giveaway-value {
+    color: #84bdff;
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 850;
+    margin: 12px 0;
+}
+.giveaway-description {
+    max-width: 580px;
+    margin: 18px auto 24px;
+    color: #d1def0;
+    font-size: 18px;
+}
+.giveaway-small {
+    color: #afbdd2;
+    font-size: 13px;
+    margin-top: 18px;
+}
+@media(max-width: 560px) {
+    #launch-giveaway {
+        padding: 16px 0 32px;
+    }
+    .giveaway-card {
+        padding: 30px 18px;
+        border-radius: 18px;
+    }
+    .giveaway-description {
+        font-size: 16px;
+    }
+    .giveaway-card .btn {
+        width: 100%;
+    }
+}
+</style>
+
+</head><body>
 <header><div class="wrap nav"><a class="brand" href="#home" aria-label="CoachVision home">
   <img
     src="coachvision-header11-horizontal.png"
@@ -50,6 +108,30 @@
   >
 </a><button class="menu" id="menu" aria-expanded="false" aria-controls="links">☰ Menu</button><nav class="links" id="links" aria-label="Main navigation"><a href="features.html">Features</a><a href="#videos">Watch it work</a><a href="#pricing">Pricing</a><a href="#about">About</a><a href="#faq">FAQs</a><a class="btn" href="early-access.html">Get early access</a></nav></div></header>
 <main><div class="hero" id="home"><div class="wrap hero-grid"><div class="hero-copy"><div class="hero-heading"><div class="launch-banner">LAUNCHING JAN 2027</div><div class="eyebrow">Built for grassroots football coaches</div><h1>Less admin.<br><em>More coaching.</em></h1></div><div class="hero-details"><p class="lead">Fixtures, matchday, training, player development and parent communication — together in one place, with powerful AI to make coaching simpler.</p><div class="actions"><a class="btn" href="#videos">See CoachVision in action ↗</a><a class="btn alt" href="#pricing">View pricing</a></div><p class="fine">Designed around the realities of grassroots football. Real feature videos coming soon.</p></div></div><div class="hero-art" aria-label="Actual CoachVision coach dashboard screenshot"><img class="real-app-screen" src="coachvision-dashboard.png" alt="CoachVision app showing coach dashboard, kick-off time, attendance, voice assistant and quick actions" loading="eager"><div class="note">The real CoachVision coach dashboard</div></div></div></div>
+
+<section id="launch-giveaway">
+    <div class="wrap">
+        <div class="giveaway-card">
+            <div class="eyebrow">
+                Exclusive launch giveaway
+            </div>
+            <h2>WIN A FULL YEAR OF COACHVISION</h2>
+            <div class="giveaway-value">WORTH £100</div>
+            <p class="giveaway-description">
+                Register for early access for your chance
+                to win a full 12-month CoachVision membership.
+            </p>
+            <a class="btn" href="early-access.html">
+                REGISTER FOR FREE &rarr;
+            </a>
+            <p class="giveaway-small">
+                Free entry &middot; No purchase necessary
+                &middot; One lucky winner
+            </p>
+        </div>
+    </div>
+</section>
+
 <section class="section-alt" id="videos">
   <div class="wrap">
     <div class="eyebrow">Watch the real app</div>

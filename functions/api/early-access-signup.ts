@@ -189,7 +189,11 @@ export async function forwardSignup(
       return Response.json(
         {
           ok: true,
-          message: "Thank you. Your registration has been received.",
+          message:
+            result.message ===
+            "Registration received. If confirmation is required, please check your email."
+              ? "Registration received. If confirmation is required, please check your email."
+              : "Thank you. Your registration has been received.",
         },
         { headers }
       );
